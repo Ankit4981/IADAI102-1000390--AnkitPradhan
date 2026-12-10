@@ -51,47 +51,7 @@ st.markdown(
         color: #edf3ee;
       }
 
-      /* Segmented pill switcher styling for top st.radio */
-      div[data-testid="stRadio"] > div[role="radiogroup"] {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        background: #19231f;
-        border: 1px solid #2b3931;
-        border-radius: 10px;
-        padding: 4px;
-      }
-
-      div[data-testid="stRadio"] label {
-        margin: 0 !important;
-        padding: 5px 12px !important;
-        border-radius: 7px !important;
-        background: transparent;
-        border: 1px solid transparent;
-        transition: all 0.18s ease;
-      }
-
-      div[data-testid="stRadio"] label:has(input:checked) {
-        background: #202d27 !important;
-        border-color: #3a4f43 !important;
-      }
-
-      div[data-testid="stRadio"] label p {
-        font-size: 12.5px !important;
-        font-weight: 600 !important;
-        color: #9eada3 !important;
-      }
-
-      div[data-testid="stRadio"] label:has(input:checked) p {
-        color: #a6c7b2 !important;
-      }
-
-      /* Hide native radio circle so pills look clean */
-      div[data-testid="stRadio"] label > div:first-child {
-        display: none !important;
-      }
-
-      /* TOUCHLINE editorial cards for Python EDA view */
+      /* TOUCHLINE editorial cards for Python EDA view (?view=eda) */
       .tl-hero {
         background: radial-gradient(circle at 8% 20%, rgba(166, 199, 178, 0.14), rgba(25, 35, 31, 0.96) 55%);
         border: 1px solid #2b3931;
@@ -312,27 +272,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-view_col_left, view_col_right = st.columns([3, 2], vertical_alignment="center")
-with view_col_left:
-    view_mode = st.radio(
-        "Workspace View",
-        options=[
-            "Interactive Dashboard (5 Visuals + Player Showcase)",
-            "Python EDA & Research Questions (Pandas / NumPy)",
-        ],
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-with view_col_right:
-    st.markdown(
-        "<div style='text-align:right;font-size:12px;color:#9EADA3;font-weight:500;'>"
-        "TOUCHLINE · Scenario 1: Player Injuries &amp; Team Performance Intelligence"
-        "</div>",
-        unsafe_allow_html=True,
-    )
+show_eda = st.query_params.get("view") == "eda"
 
-if view_mode.startswith("Interactive Dashboard"):
-    # Lock outer container height so there is zero double-scrollbar around the iframe
+if not show_eda:
+    # Full-bleed edge-to-edge 100vh viewport with zero outer chrome or double scrollbars
     st.markdown(
         """
         <style>
@@ -340,17 +283,25 @@ if view_mode.startswith("Interactive Dashboard"):
           .stMainBlockContainer,
           div[data-testid="stMainBlockContainer"],
           div.block-container {
-            padding: 0.35rem 0.65rem 0 0.65rem !important;
+            padding: 0 !important;
+            margin: 0 !important;
             max-width: 100% !important;
             overflow: hidden !important;
           }
 
+          div[data-testid="stVerticalBlock"],
+          div[data-testid="stElementContainer"],
+          div[data-testid="stCustomComponentV1"] {
+            gap: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
           div[data-testid="stCustomComponentV1"] iframe {
             width: 100% !important;
-            height: calc(100vh - 66px) !important;
-            min-height: 680px !important;
-            border: 1px solid #2b3931 !important;
-            border-radius: 12px !important;
+            height: 100vh !important;
+            min-height: 100vh !important;
+            border: none !important;
             display: block !important;
           }
         </style>
