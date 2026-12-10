@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #f3f5f1;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8faf7;
+  --brand-primary: #173d32;
+  --brand-secondary: #8fa99a;
+  --text-primary: #252d29;
+  --text-secondary: #78847d;
+  --border-subtle: #e3e9e3;
+  --accent-highlight: #c4a46b;
+  --chart-grid: #e3e9e3;
+  --chart-muted: #d5dfd7;
+  --status-pos: #173d32;
+  --status-neg: #9e4742;
+}
+
+.dark {
+  --bg-main: #111916;
+  --bg-card: #19231f;
+  --bg-elevated: #202d27;
+  --brand-primary: #a6c7b2;
+  --brand-secondary: #779a86;
+  --text-primary: #edf3ee;
+  --text-secondary: #9eada3;
+  --border-subtle: #2b3931;
+  --accent-highlight: #c4a46b;
+  --chart-grid: #2b3931;
+  --chart-muted: #24332c;
+  --status-pos: #a6c7b2;
+  --status-neg: #d9827c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Restrained custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-secondary);
+}
+
+/* Native form control theme alignment */
+select,
+input {
+  color-scheme: light;
+}
+
+.dark select,
+.dark input {
+  color-scheme: dark;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tab transitions & scroll animations */
+@keyframes tabPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes headerSwap {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tab-enter {
+  animation: tabPanelEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-header-swap {
+  animation: headerSwap 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-reveal {
+  animation: drawerReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-reveal-card {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease;
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-card[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-tab-enter,
+  .animate-header-swap,
+  .animate-drawer-reveal {
+    animation: none;
+  }
+
+  .scroll-reveal-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
