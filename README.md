@@ -1,120 +1,234 @@
-# TOUCHLINE — Player Injuries & Team Performance Intelligence
+<p align="center">
+  <img src="docs/banner.svg" alt="TOUCHLINE by FootLens Analytics. See Beyond The Score." width="100%">
+</p>
 
-**CRS:** Artificial Intelligence · **Course:** Mathematics for AI-II  
-**Assignment:** Developing User-Centered Dashboards to Solve Real-World Problems (**Scenario 1: Player Injuries and Team Performance Dashboard**)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-0B1F3A?logo=python&logoColor=C6F432" alt="Python">
+  <img src="https://img.shields.io/badge/Streamlit-0B1F3A?logo=streamlit&logoColor=C6F432" alt="Streamlit">
+  <img src="https://img.shields.io/badge/pandas-0B1F3A?logo=pandas&logoColor=C6F432" alt="pandas">
+  <img src="https://img.shields.io/badge/NumPy-0B1F3A?logo=numpy&logoColor=C6F432" alt="NumPy">
+  <img src="https://img.shields.io/badge/React-0B1F3A?logo=react&logoColor=C6F432" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-0B1F3A?logo=typescript&logoColor=C6F432" alt="TypeScript">
+  <img src="https://img.shields.io/badge/status-in%20development-C6F432" alt="Status: in development">
+</p>
 
----
+**TOUCHLINE** is an interactive dashboard made for **FootLens Analytics**. It studies football player injuries, recovery time, match performance and the effect on clubs. It helps coaches, medical staff and analysts see how player availability is linked to team results.
 
-## Live App & Links
+**Live app:** `<add your Streamlit link>` · **Repository:** `<add your GitHub link>`
 
-- **Live Streamlit Cloud App:** `<Paste your deployed Streamlit Cloud URL here>`
-- **GitHub Repository:** `<Paste your GitHub repository URL here>`
+## Contents
 
-> **Screenshots:** Add screenshots of your deployed Streamlit app (`Overview`, `Injury Analysis`, `Player Showcase`, `Recovery & Comebacks`) inside a `docs/screenshots/` folder and link them below before final submission.
+- [Objectives](#objectives)
+- [Key features](#key-features)
+- [Dashboard preview](#dashboard-preview)
+- [Dataset](#dataset)
+- [Key findings](#key-findings)
+- [Method](#method)
+- [Technology](#technology)
+- [Project structure](#project-structure)
+- [Installation](#installation)
+- [Deployment](#deployment)
+- [Future improvements](#future-improvements)
+- [Credits](#credits)
 
----
+## Objectives
 
-## 1. Project Overview & Domain Context
+- Find patterns in football injuries.
+- See which clubs and players have many injuries.
+- Compare player ratings before and after injury.
+- Study team performance when a player is absent.
+- Understand how long recovery takes.
+- Find strong comebacks.
 
-**TOUCHLINE** is an interactive sports analytics dashboard built for **FootLens Analytics** (Scenario 1) to help technical directors, medical staff, and coaches evaluate how player injuries affect individual match form and overall club performance across five Premier League seasons (`2019/20`–`2023/24`).
+## Key features
 
-The dataset (`public/data/player_injuries_impact.csv`) tracks **656 injury spells** across **224 players** and **8 Premier League clubs** (`Newcastle`, `Everton`, `Man United`, `Arsenal`, `Tottenham`, `Burnley`, `Aston Villa`, `Brentford`), recording injury onset/return dates, FIFA baseline ratings, and up to 3 sampled matches **before injury**, **missed during absence**, and **after return**.
+| Area | What you can see |
+|---|---|
+| Injury intelligence | Club × month heatmap of injury frequency |
+| Team performance | Top 10 injuries by performance drop, and age vs. performance drop |
+| Player performance | Rating timeline, player card, traits radar, tactical pitch and match details |
+| Recovery and comebacks | Ranked comeback leaderboard |
+| Filters and data | Global filters, searchable data explorer, CSV upload and anomaly log |
+| Reports | PDF and CSV export |
+| Python analysis view | pandas and NumPy summaries with the research questions |
+| Themes | Dark and light mode |
 
-### External Domain Context
-- **Fixture Congestion & Soft-Tissue Risk:** According to the UEFA Elite Club Injury Study (*Ekstrand et al., British Journal of Sports Medicine*), muscle and ligament injury rates climb sharply during high-density winter match schedules—a pattern mirrored in this dataset's December–January peak.
-- **Return-to-Play Form Dip:** Sports medicine literature notes that players returning from extended layoffs (>30 days) frequently experience short-term match-sharpness dips before regaining baseline output, making pre- vs. post-return rating comparisons essential for squad rotation planning.
+## Dashboard preview
 
----
+| Overview | Injury Analytics |
+|:---:|:---:|
+| _Screenshot coming soon_ | _Screenshot coming soon_ |
+| **Team Performance** | **Player Performance** |
+| _Screenshot coming soon_ | _Screenshot coming soon_ |
+| **Recovery Analysis** | |
+| _Screenshot coming soon_ | |
 
-## 2. Research Questions & Key Findings
+## Dataset
 
-1. **Which injuries led to the biggest team performance drop?**
-   - Using `performance_drop_index = avg_gd_before - avg_gd_missed`, high-shock absences such as *Quarantine* (`+4.17` GD drop) and *Ligament injury* (`+3.33`), alongside frequent *Knee* and *Hamstring* spells, correspond to notable goal-difference declines when key starters sit out.
-2. **What was the team's win/loss record during player absence?**
-   - Squads with thinner rotation depth suffered steep absence records—for example, **Burnley** (`40W–36D–89L`, `+0.53` avg GD drop) and **Brentford** (`18W–24D–47L`, `+0.62` avg GD drop)—whereas deeper squads like **Arsenal** (`91W–41D–51L`) and **Tottenham** (`79W–41D–55L`) absorbed absences better.
-3. **How did individual players perform after recovery?**
-   - Paired pre- vs. post-return match ratings highlight major comebacks such as **Moise Kean** (`Everton`, `+2.40`: `5.40 → 7.80`) and **Richarlison** (`Tottenham`, `+1.97`: `6.40 → 8.37`), contrasted against post-return dips such as **Jacob Ramsey** (`Aston Villa`, `-2.10`: `7.30 → 5.20`) and **Harry Maguire** (`Man United`, `-1.73`).
-4. **Are there specific months or clubs with frequent injury clusters?**
-   - Injury onset clusters strongly around winter fixture congestion: **December (95 spells)**, **January (74)**, and **November (70)** record the highest monthly counts, with **Newcastle (120)**, **Everton (103)**, and **Man United (101)** logging the highest club totals.
-5. **Which clubs suffer most due to injuries?**
-   - **Newcastle** suffered the highest total volume (`120` spells across `33` players), while **Brentford** experienced both the longest average layoff (`90.8` days) and steepest average team GD drop (`+0.62`).
-6. **What is the overall recovery duration distribution across players?**
-   - Across **650** valid dated spells (excluding 3 ongoing `"Present"` absences and 3 invalid/reversed return dates), layoff duration is heavily right-skewed: **mean `46.54` days**, **median `25.5` days**, **IQR `13.0–53.0` days**, **std dev `64.45` days**, **max `682` days**.
+File: `public/data/player_injuries_impact.csv`
 
----
+| Item | Value |
+|---|---|
+| Injury spells | 656 |
+| Players | 224 |
+| Clubs | 8 Premier League clubs |
+| Seasons | 2019/20 to 2023/24 |
+| Match samples | Up to 3 each: before injury, during absence, after return |
+| Other fields | FIFA rating, match ratings, results, injury and return dates |
 
-## 3. Data Preprocessing, Cleaning & Feature Engineering
+**Clubs:** Arsenal, Aston Villa, Brentford, Burnley, Everton, Manchester United, Newcastle, Tottenham.
 
-Implemented both in Python (**`analysis/eda_pipeline.py`** using `pandas` and `numpy`) and in the frontend TypeScript processor (**`src/utils/dataProcessor.ts`**):
+### Cleaning steps
 
-- **Missing Value Handling (`NaNs`):** Normalizes `N.A.`, `NA`, empty strings, and invalid/zero match ratings (`0`, malformed `'5..8'`) to `NaN`/`null` without fabricating values.
-- **Datetime Parsing & Guardrails:** Converts `Date of Injury` and `Date of return` (handling inconsistent spacing such as `"Oct 20,2019"` and full month names) to `datetime`; flags `"Present"` as ongoing absences, and excludes implausible/reversed dates (e.g., `"Mar 7, 0202"` on `Matty Cash`, negative spans on `Tanguy Ndombele` and `Matej Vydra`).
-- **Label Normalization & Deduplication:** Fixes known player/injury typos (`acob Ramsey` → `Jacob Ramsey`, `Scott McToMinay` → `Scott McTominay`, `ack injury` → `Back injury`), strips `(S)` substitute tags while preserving sub flags, and detects exact duplicate spells (`Fabian Schär` concussion row).
-- **Column Renaming & Feature Engineering:** Renames raw columns to clean snake_case (`player_name`, `club`, `fifa_rating`, `injury_type`, `injury_date`, `return_date`) and engineers:
-  - `avg_rating_before`, `avg_rating_after`, `rating_change`
-  - `avg_gd_before`, `avg_gd_missed`, `avg_gd_after`
-  - `performance_drop_index` (`avg_gd_before - avg_gd_missed`)
-  - `recovery_days`, `injury_month`, `missed_wins` / `missed_draws` / `missed_losses`
+1. **Missing values:** `N.A.`, `NA`, empty text and invalid ratings are treated as missing. No values are invented.
+2. **Dates:** injury and return dates are converted to date format. `Present` means the injury is ongoing.
+3. **Invalid dates:** impossible or reversed dates are excluded from recovery time.
+4. **Names:** known spelling errors are fixed, and substitute tags are removed while keeping a substitute flag.
+5. **Duplicates:** exact duplicate injury spells are detected.
+6. **New columns:** averages, rating change, performance drop, recovery days and injury month are calculated.
 
----
+## Key findings
 
-## 4. Interactive Visualizations & Features
+### Biggest performance drops
 
-### Compulsory Assignment Visuals (`Assignment Viz 1–5`)
-1. **Top 10 Injuries with Highest Team Performance Drop** (Bar Chart — `Team Performance`)
-2. **Player Performance Timeline Before & After Injury** (Line Chart — `Player Performance`)
-3. **Club × Month Injury Frequency Heatmap** (Heatmap — `Injury Analysis`)
-4. **Player Age vs. Performance Drop Index** (Scatter Plot — `Team Performance`)
-5. **Comeback Leaderboard Table** (Ranked Rebound Table — `Recovery & Comebacks`)
+| Injury type | Goal difference drop |
+|---|---|
+| Quarantine | +4.17 |
+| Ligament injury | +3.33 |
 
-### Additional Intelligence Features
-- **Player Showcase Bento (`Player Performance`):** Hero player card, 6-axis **Player Traits Percentile Radar** (*All Players* vs. *Same Position*), **Form & Rating Trajectory** with club transition markers, and an **Interactive Tactical Pitch & Match Context Inspector**.
-- **Python EDA & Research Brief View (`app.py`):** Toggleable Streamlit view displaying live `pandas` `groupby().agg()`, `.pivot_table()`, and `numpy` statistical summaries alongside the 6 research questions.
-- **Data Explorer & Reports:** Searchable row-level ledger, transparent anomaly log (including Result vs. GD conflict flagging), dark/light theme switcher, CSV upload, and **PDF / CSV exports**.
+A positive value means the team did worse while the player was absent.
 
----
+### Club results during player absence
 
-## 5. Folder Structure
+| Club | Wins | Draws | Losses |
+|---|---:|---:|---:|
+| Arsenal | 91 | 41 | 51 |
+| Tottenham | 79 | 41 | 55 |
+| Burnley | 40 | 36 | 89 |
+| Brentford | 18 | 24 | 47 |
+
+### Player comebacks and dips
+
+| Player | Club | Before | After | Change |
+|---|---|---:|---:|---:|
+| Moise Kean | Everton | 5.40 | 7.80 | +2.40 |
+| Richarlison | Tottenham | 6.40 | 8.37 | +1.97 |
+| Jacob Ramsey | Aston Villa | 7.30 | 5.20 | -2.10 |
+
+### Injury clusters
+
+- **By month:** December (95), January (74) and November (70) have the most injury spells.
+- **By club:** Newcastle (120), Everton (103) and Manchester United (101) have the most.
+- **Longest average absence:** Brentford, 90.8 days.
+
+### Recovery duration (650 valid spells)
+
+| Mean | Median | Middle 50% | Standard deviation | Longest |
+|---:|---:|---:|---:|---:|
+| 46.54 days | 25.5 days | 13 to 53 days | 64.45 days | 682 days |
+
+> **Note:** these findings show links in the data. They do not prove that an injury caused a result. Groups with only a few cases should be read carefully.
+
+## Method
+
+| Metric | Definition |
+|---|---|
+| `avg_rating_before` / `avg_rating_after` | Average player rating in sampled matches before injury or after return |
+| `rating_change` | `avg_rating_after - avg_rating_before` |
+| `avg_gd_before` / `avg_gd_missed` / `avg_gd_after` | Average team goal difference before, during and after the injury |
+| `performance_drop_index` | `avg_gd_before - avg_gd_missed` |
+| `recovery_days` | Days from injury date to return date |
+
+Injuries are grouped by type, club, player and month. The results are shown in charts and tables. Python processing is in `analysis/eda_pipeline.py`, and the web app processing is in `src/utils/dataProcessor.ts`.
+
+## Technology
+
+| Layer | Tools |
+|---|---|
+| Data analysis | Python, pandas, NumPy |
+| Interface | React, TypeScript, Vite |
+| App hosting | Streamlit, Streamlit Community Cloud |
+| Version control | GitHub |
+
+## Project structure
 
 ```text
 ├── analysis/
-│   └── eda_pipeline.py          # Pandas & NumPy preprocessing, groupby/agg, pivot_table, EDA
-├── public/
-│   └── data/
-│       └── player_injuries_impact.csv
+│   └── eda_pipeline.py          # Cleaning and analysis in Python
+├── docs/
+│   └── banner.svg               # README banner
+├── public/data/
+│   └── player_injuries_impact.csv
 ├── src/
-│   ├── components/
-│   │   ├── Layout.tsx           # Sidebar, sticky header, global filters, tab/scroll transitions
-│   │   ├── UI.tsx               # Cards with IntersectionObserver scroll reveal, KPIs, tooltips
-│   │   └── visualizations/      # PlayerShowcase + 5 compulsory assignment visualizations
-│   ├── pages/                   # Overview, Injury, Team, Player, Comebacks, Explorer, Exports
-│   ├── types/injury.ts          # TypeScript interfaces
-│   └── utils/                   # dataProcessor.ts, analytics.ts, exportUtils.ts
-├── dist/                        # Prebuilt frontend bundle served by Streamlit
-├── app.py                       # Streamlit entrypoint (Interactive Dashboard + Python EDA view)
-├── requirements.txt             # Python dependencies (streamlit, pandas, numpy)
-└── package.json                 # Vite + React + TypeScript dependencies
+│   ├── components/              # Layout, UI and charts
+│   ├── pages/                   # Dashboard pages
+│   ├── types/                   # TypeScript types
+│   └── utils/                   # Data processing, analytics, export
+├── dist/                        # Built web app used by Streamlit
+├── app.py                       # Streamlit entry point
+├── requirements.txt
+└── package.json
 ```
 
----
+## Installation
 
-## 6. Local Setup & Streamlit Cloud Deployment
+You need Git and Python. Node.js is needed only if you change files in `src/`.
 
-### Run Locally
-```powershell
-# 1. Install Python dependencies
+```bash
+# 1. Clone the repository
+git clone <your-repository-url>
+cd <repository-folder>
+
+# 2. Create a virtual environment
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+# 3. Install dependencies
 pip install -r requirements.txt
 
-# 2. (Optional) Run standalone Python EDA summary
-python analysis/eda_pipeline.py
-
-# 3. Launch the Streamlit dashboard
+# 4. Run the app
 streamlit run app.py
 ```
 
-*(If you modify any files in `src/`, run `npm install` and `npm run build` to refresh `dist/` before launching `streamlit run app.py`.)*
+To run only the Python analysis:
 
-### Deploy to Streamlit Community Cloud
-1. Push this repository (including `app.py`, `requirements.txt`, `analysis/`, `public/data/`, and the prebuilt `dist/` folder) to GitHub.
-2. Open [Streamlit Community Cloud](https://share.streamlit.io/), click **Deploy an app**, select your repository and branch, and set **Main file path** to `app.py`.
-3. Click **Deploy** and copy the live URL back into the top of this `README.md` and your PDF submission document.
+```bash
+python analysis/eda_pipeline.py
+```
+
+After changing files in `src/`, build the web app again:
+
+```bash
+npm install
+npm run build
+```
+
+## Deployment
+
+1. Push the project to GitHub, including the `dist/` folder.
+2. Open [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Choose your repository and branch.
+4. Set the main file path to `app.py`.
+5. Click **Deploy**. Python packages are installed from `requirements.txt`.
+6. Add the live link at the top of this README.
+
+## Future improvements
+
+These are ideas and are **not** part of the app now.
+
+- Advanced player availability modelling
+- Injury risk prediction
+- More interactive football pitch views
+- Deeper club comparison
+- AI-based performance insights
+
+## Credits
+
+| | |
+|---|---|
+| **Project** | TOUCHLINE, for FootLens Analytics |
+| **Course** | Mathematics for AI-II (CRS: Artificial Intelligence) |
+| **Assessment** | Summative Assessment 1, Scenario 1 |
+| **Student** | Ankit |
+| **Registration number** | `<add number>` |
+| **Institution** | Viraj International School |

@@ -52,6 +52,7 @@ class EDAReport:
     pre_post_pivot: pd.DataFrame
     recovery_stats: dict[str, float]
     player_phase_summary: pd.DataFrame
+    monthly_injury_counts: pd.DataFrame
 
 
 def _rename_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -307,6 +308,26 @@ def run_eda(csv_path: Path | str = DEFAULT_DATA_PATH) -> EDAReport:
         "max_days": float(np.max(valid_rec)) if len(valid_rec) else float("nan"),
     }
 
+    # 8. Monthly injury onset clusters ordered Jan -> Dec
+    month_order = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    monthly_injury_counts = (
+        df.groupby("injury_month", as_index=False)
+        .agg(
+            spells=("injury_type", "count"),
+            avg_recovery_days=("recovery_days", "mean"),
+        )
+    )
+    monthly_injury_counts["injury_month"] = pd.Categorical(
+        monthly_injury_counts["injury_month"], categories=month_order, ordered=True
+    )
+    monthly_injury_counts = (
+        monthly_injury_counts.sort_values("injury_month")
+        .reset_index(drop=True)
+    )
+
     return EDAReport(
         raw_rows=len(df),
         cleaned_df=df,
@@ -317,6 +338,7 @@ def run_eda(csv_path: Path | str = DEFAULT_DATA_PATH) -> EDAReport:
         pre_post_pivot=pre_post_pivot,
         recovery_stats=recovery_stats,
         player_phase_summary=player_phase_summary,
+        monthly_injury_counts=monthly_injury_counts,
     )
 
 
