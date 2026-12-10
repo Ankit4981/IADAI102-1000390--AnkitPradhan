@@ -43,7 +43,7 @@ export function applyGlobalFilters(
   });
 }
 
-export interface OverviewKPIs {
+interface OverviewKPIs {
   totalRecords: number;
   uniquePlayers: number;
   clubsAnalysed: number;
@@ -73,7 +73,7 @@ export function computeOverviewKPIs(records: InjuryRecord[]): OverviewKPIs {
   };
 }
 
-export interface CategoryDropItem {
+interface CategoryDropItem {
   injuryCategory: string;
   avgDrop: number;
   avgGDBefore: number;
@@ -188,7 +188,7 @@ export function computeClubMonthHeatmap(records: InjuryRecord[]): {
   };
 }
 
-export interface ClubSummaryMetrics {
+interface ClubSummaryMetrics {
   club: string;
   totalInjuries: number;
   uniquePlayers: number;
@@ -416,7 +416,7 @@ export interface PlayerAggregate {
   ratedMatchesCount: number;
 }
 
-export interface PlayerTraitAxis {
+interface PlayerTraitAxis {
   key: string;
   label: string;
   shortLabel: string;

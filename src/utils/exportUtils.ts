@@ -256,7 +256,7 @@ function renderPlayerLineChartToDataUrl(
   return canvas.toDataURL('image/png');
 }
 
-export interface PDFReportOptions {
+interface PDFReportOptions {
   reportType: ReportType;
   records: InjuryRecord[];
   filters: GlobalFilters;

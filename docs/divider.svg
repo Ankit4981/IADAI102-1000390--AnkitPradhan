@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="40" viewBox="0 0 1280 40" role="img" aria-label="divider">
+  <style>.f{stroke-dasharray:8 10;animation:f 1.4s linear infinite}@keyframes f{to{stroke-dashoffset:-18}}</style>
+  <line x1="40" y1="20" x2="1240" y2="20" stroke="#c6f432" stroke-opacity=".55" stroke-width="2" class="f"/>
+  <circle cx="640" cy="20" r="9" fill="#071021" stroke="#c6f432" stroke-width="2"/>
+  <circle cx="640" cy="20" r="3.5" fill="#c6f432"><animate attributeName="r" values="3;6;3" dur="2s" repeatCount="indefinite"/></circle>
+</svg>

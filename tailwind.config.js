@@ -7,13 +7,6 @@ export default {
       fontFamily: {
         sans: ['Inter', 'Manrope', 'system-ui', '-apple-system', 'sans-serif'],
       },
-      colors: {
-        brand: {
-          light: '#173D32',
-          dark: '#A6C7B2',
-        },
-        gold: '#C4A46B',
-      },
     },
   },
   plugins: [],

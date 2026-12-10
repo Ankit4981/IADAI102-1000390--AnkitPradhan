@@ -27,7 +27,7 @@ import {
   ThemePreference,
 } from '../types/injury';
 
-export const NAV_ITEMS: Array<{
+const NAV_ITEMS: Array<{
   id: NavPage;
   label: string;
   description: string;
@@ -167,7 +167,7 @@ export const Layout: React.FC<LayoutProps> = ({
   ];
 
   const SidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex flex-col">
       <div>
         {/* Brand header */}
         <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-4">
@@ -228,7 +228,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {/* Navigation links */}
-        <nav className="space-y-1 px-2.5 py-4" aria-label="Main navigation">
+        <nav className="space-y-1 px-2.5 py-3" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activePage === item.id;
@@ -266,7 +266,7 @@ export const Layout: React.FC<LayoutProps> = ({
       </div>
 
       {/* Sidebar footer */}
-      <div className="border-t border-[var(--border-subtle)] p-3 space-y-3">
+      <div className="border-t border-[var(--border-subtle)] p-3 space-y-2.5">
         {(!collapsed || isMobile) && (
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[11px]">
             <div className="flex items-center justify-between font-medium text-[var(--text-primary)]">
@@ -332,11 +332,13 @@ export const Layout: React.FC<LayoutProps> = ({
     <div className="flex min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-card)] transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen ${
+        className={`hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-card)] transition-all duration-200 lg:block ${
           collapsed ? 'w-[68px]' : 'w-[248px]'
         }`}
       >
-        {SidebarContent(false)}
+        <div className="lg:sticky lg:top-0 lg:max-h-screen lg:overflow-y-auto">
+          {SidebarContent(false)}
+        </div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -346,7 +348,7 @@ export const Layout: React.FC<LayoutProps> = ({
             className="fixed inset-0 bg-black/40"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 h-full w-[264px] border-r border-[var(--border-subtle)] bg-[var(--bg-card)]">
+          <aside className="relative z-10 h-full w-[264px] overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-card)]">
             {SidebarContent(true)}
           </aside>
         </div>

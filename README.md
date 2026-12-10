@@ -10,9 +10,14 @@
   <img src="https://img.shields.io/badge/React-0B1F3A?logo=react&logoColor=C6F432" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-0B1F3A?logo=typescript&logoColor=C6F432" alt="TypeScript">
   <img src="https://img.shields.io/badge/status-in%20development-C6F432" alt="Status: in development">
+  <img src="https://img.shields.io/badge/SA--1-60%20marks-C6F432" alt="SA-1, 60 marks">
 </p>
 
 **TOUCHLINE** is an interactive dashboard made for **FootLens Analytics**. It studies football player injuries, recovery time, match performance and the effect on clubs. It helps coaches, medical staff and analysts see how player availability is linked to team results.
+
+<p align="center">
+  <img src="docs/stats.svg" alt="656 injury spells, 224 players, 8 clubs, 5 seasons, 46.5 average days out" width="100%">
+</p>
 
 **Live app:** `<add your Streamlit link>` · **Repository:** `<add your GitHub link>`
 
@@ -40,6 +45,8 @@
 - Understand how long recovery takes.
 - Find strong comebacks.
 
+<p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
+
 ## Key features
 
 | Area | What you can see |
@@ -63,6 +70,8 @@
 | **Recovery Analysis** | |
 | _Screenshot coming soon_ | |
 
+<p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
+
 ## Dataset
 
 File: `public/data/player_injuries_impact.csv`
@@ -76,7 +85,31 @@ File: `public/data/player_injuries_impact.csv`
 | Match samples | Up to 3 each: before injury, during absence, after return |
 | Other fields | FIFA rating, match ratings, results, injury and return dates |
 
-**Clubs:** Arsenal, Aston Villa, Brentford, Burnley, Everton, Manchester United, Newcastle, Tottenham.
+**Clubs in the dataset:**
+
+<p align="center">
+  <img src="docs/logos/arsenal.svg" alt="Arsenal" width="90">
+  <img src="docs/logos/aston-villa.svg" alt="Aston Villa" width="90">
+  <img src="docs/logos/brentford.svg" alt="Brentford" width="90">
+  <img src="docs/logos/burnley.svg" alt="Burnley" width="90">
+  <img src="docs/logos/everton.svg" alt="Everton" width="90">
+  <img src="docs/logos/man-united.svg" alt="Manchester United" width="90">
+  <img src="docs/logos/newcastle.svg" alt="Newcastle" width="90">
+  <img src="docs/logos/tottenham.svg" alt="Tottenham" width="90">
+</p>
+
+| Club | Injury spells | Avg days out | Wins | Draws | Losses |
+|---|---:|---:|---:|---:|---:|
+| Arsenal | 84 | 44.9 | 91 | 41 | 51 |
+| Aston Villa | 61 | 44.3 | 61 | 33 | 54 |
+| Brentford | 34 | 90.8 | 18 | 24 | 47 |
+| Burnley | 71 | 50.8 | 40 | 36 | 89 |
+| Everton | 103 | 48.3 | 76 | 56 | 100 |
+| Manchester United | 101 | 37.3 | 117 | 59 | 58 |
+| Newcastle | 120 | 45.3 | 101 | 85 | 96 |
+| Tottenham | 82 | 38.8 | 79 | 41 | 55 |
+
+_Wins, draws and losses are the matches played while a player was absent (up to 3 per injury). The badges are original club-colour designs, not official crests._
 
 ### Cleaning steps
 
@@ -87,25 +120,22 @@ File: `public/data/player_injuries_impact.csv`
 5. **Duplicates:** exact duplicate injury spells are detected.
 6. **New columns:** averages, rating change, performance drop, recovery days and injury month are calculated.
 
+<p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
+
 ## Key findings
 
 ### Biggest performance drops
 
-| Injury type | Goal difference drop |
-|---|---|
-| Quarantine | +4.17 |
-| Ligament injury | +3.33 |
+| Injury type | Goal difference drop | Cases |
+|---|---:|---:|
+| Quarantine | +4.17 | 2 |
+| Ligament injury | +3.33 | 1 |
 
-A positive value means the team did worse while the player was absent.
+A positive value means the team did worse while the player was absent. These types have only 1 or 2 cases, so they show what happened in a few matches, not a general rule.
 
 ### Club results during player absence
 
-| Club | Wins | Draws | Losses |
-|---|---:|---:|---:|
-| Arsenal | 91 | 41 | 51 |
-| Tottenham | 79 | 41 | 55 |
-| Burnley | 40 | 36 | 89 |
-| Brentford | 18 | 24 | 47 |
+See the club table in the [Dataset](#dataset) section. Burnley (40 wins, 89 losses) and Brentford (18 wins, 47 losses) fared worst. Manchester United (117 wins, 58 losses) fared best.
 
 ### Player comebacks and dips
 
@@ -129,7 +159,18 @@ A positive value means the team did worse while the player was absent.
 
 > **Note:** these findings show links in the data. They do not prove that an injury caused a result. Groups with only a few cases should be read carefully.
 
+<p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
+
 ## Method
+
+```mermaid
+flowchart LR
+    A[CSV: 656 injury spells] --> B[Clean<br/>dates, N.A., ratings]
+    B --> C[New columns<br/>rating change, drop index, recovery days]
+    C --> D[Charts and tables]
+    D --> E[Streamlit app]
+    D --> F[PDF and CSV export]
+```
 
 | Metric | Definition |
 |---|---|
@@ -140,6 +181,8 @@ A positive value means the team did worse while the player was absent.
 | `recovery_days` | Days from injury date to return date |
 
 Injuries are grouped by type, club, player and month. The results are shown in charts and tables. Python processing is in `analysis/eda_pipeline.py`, and the web app processing is in `src/utils/dataProcessor.ts`.
+
+<p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
 
 ## Technology
 
@@ -221,6 +264,10 @@ These are ideas and are **not** part of the app now.
 - More interactive football pitch views
 - Deeper club comparison
 - AI-based performance insights
+
+## About club badges
+
+The badges in `docs/logos/` are original designs that use each club's colours and a three-letter code. Official crests are trademarks of the clubs, so they are not included. To use real crests, replace the files in `docs/logos/` with your own images (keep the same file names) and check the licence of each source first.
 
 ## Credits
 

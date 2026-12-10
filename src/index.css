@@ -11,10 +11,6 @@
   --text-primary: #252d29;
   --text-secondary: #78847d;
   --border-subtle: #e3e9e3;
-  --accent-highlight: #c4a46b;
-  --chart-grid: #e3e9e3;
-  --chart-muted: #d5dfd7;
-  --status-pos: #173d32;
   --status-neg: #9e4742;
 }
 
@@ -27,10 +23,6 @@
   --text-primary: #edf3ee;
   --text-secondary: #9eada3;
   --border-subtle: #2b3931;
-  --accent-highlight: #c4a46b;
-  --chart-grid: #2b3931;
-  --chart-muted: #24332c;
-  --status-pos: #a6c7b2;
   --status-neg: #d9827c;
 }
 
