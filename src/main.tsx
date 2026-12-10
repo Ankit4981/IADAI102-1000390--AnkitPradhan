@@ -3,33 +3,45 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-// Notify Streamlit host when embedded as a custom Streamlit component
+const rootEl = document.getElementById('root')!;
+
+// Notify Streamlit host and keep iframe height synced to rendered content so page scrolls smoothly
 if (typeof window !== 'undefined' && window.parent !== window) {
+  document.documentElement.classList.add('st-embedded');
+
   window.parent.postMessage(
     { isStreamlitMessage: true, type: 'streamlit:componentReady', apiVersion: 1 },
     '*'
   );
 
+  let lastSentHeight = 0;
+  let rafId = 0;
+
   const syncFrameHeight = () => {
-    let targetHeight = 900;
-    try {
-      if (window.top && window.top.innerHeight > 0) {
-        targetHeight = window.top.innerHeight;
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      const contentHeight = Math.ceil(rootEl.getBoundingClientRect().height);
+      const targetHeight = Math.max(760, contentHeight);
+      if (Math.abs(targetHeight - lastSentHeight) >= 2) {
+        lastSentHeight = targetHeight;
+        window.parent.postMessage(
+          { isStreamlitMessage: true, type: 'streamlit:setFrameHeight', height: targetHeight },
+          '*'
+        );
       }
-    } catch {
-      targetHeight = 900;
-    }
-    window.parent.postMessage(
-      { isStreamlitMessage: true, type: 'streamlit:setFrameHeight', height: targetHeight },
-      '*'
-    );
+    });
   };
 
   syncFrameHeight();
   window.addEventListener('resize', syncFrameHeight);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(syncFrameHeight);
+    observer.observe(rootEl);
+  }
 }
 
-createRoot(document.getElementById('root')!).render(
+createRoot(rootEl).render(
   <StrictMode>
     <App />
   </StrictMode>

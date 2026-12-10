@@ -89,6 +89,15 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Allow Streamlit component iframe to shrink/grow accurately with page content */
+html.st-embedded body {
+  overflow-x: hidden;
+}
+
+html.st-embedded #root > div {
+  min-height: 760px !important;
+}
+
 /* Tab transitions & scroll animations */
 @keyframes tabPanelEnter {
   from {

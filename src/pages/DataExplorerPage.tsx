@@ -295,7 +295,7 @@ export const DataExplorerPage: React.FC<DataExplorerPageProps> = ({
       {/* Row Detail Modal */}
       {inspectedRecord && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/45 p-4 pt-12 sm:pt-20"
           role="dialog"
           aria-modal="true"
         >

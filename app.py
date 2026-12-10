@@ -275,7 +275,7 @@ st.markdown(
 show_eda = st.query_params.get("view") == "eda"
 
 if not show_eda:
-    # Full-bleed edge-to-edge 100vh viewport with zero outer chrome or double scrollbars
+    # Full-width edge-to-edge layout; iframe auto-sizes via streamlit:setFrameHeight so Streamlit scrolls naturally
     st.markdown(
         """
         <style>
@@ -286,7 +286,6 @@ if not show_eda:
             padding: 0 !important;
             margin: 0 !important;
             max-width: 100% !important;
-            overflow: hidden !important;
           }
 
           div[data-testid="stVerticalBlock"],
@@ -299,8 +298,6 @@ if not show_eda:
 
           div[data-testid="stCustomComponentV1"] iframe {
             width: 100% !important;
-            height: 100vh !important;
-            min-height: 100vh !important;
             border: none !important;
             display: block !important;
           }
