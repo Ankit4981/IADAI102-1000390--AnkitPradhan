@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="150" viewBox="0 0 1280 150" role="img" aria-label="Dataset at a glance: 656 injury spells, 224 players, 8 clubs, 5 seasons, 46.5 average days out">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="150" viewBox="0 0 1280 150" role="img" aria-label="Dataset at a glance: 656 injury spells, 222 players, 8 clubs, 5 seasons, 46.5 average days out">
   <style>.c{opacity:0;animation:in .8s ease-out forwards}@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   text{font-family:Segoe UI,Helvetica,Arial,sans-serif}</style>
   <rect width="1280" height="150" rx="16" fill="#0b1f3a"/>
   <g class="c" style="animation-delay:0.0s"><text x="128" y="74" text-anchor="middle" font-size="46" font-weight="800" fill="#c6f432">656</text><text x="128" y="106" text-anchor="middle" font-size="16" fill="#b8c4dc" letter-spacing="2">INJURY SPELLS</text></g>
   <line x1="256" y1="40" x2="256" y2="110" stroke="#fff" stroke-opacity=".12"/>
-  <g class="c" style="animation-delay:0.2s"><text x="384" y="74" text-anchor="middle" font-size="46" font-weight="800" fill="#c6f432">224</text><text x="384" y="106" text-anchor="middle" font-size="16" fill="#b8c4dc" letter-spacing="2">PLAYERS</text></g>
+  <g class="c" style="animation-delay:0.2s"><text x="384" y="74" text-anchor="middle" font-size="46" font-weight="800" fill="#c6f432">222</text><text x="384" y="106" text-anchor="middle" font-size="16" fill="#b8c4dc" letter-spacing="2">PLAYERS</text></g>
   <line x1="512" y1="40" x2="512" y2="110" stroke="#fff" stroke-opacity=".12"/>
   <g class="c" style="animation-delay:0.4s"><text x="640" y="74" text-anchor="middle" font-size="46" font-weight="800" fill="#c6f432">8</text><text x="640" y="106" text-anchor="middle" font-size="16" fill="#b8c4dc" letter-spacing="2">CLUBS</text></g>
   <line x1="768" y1="40" x2="768" y2="110" stroke="#fff" stroke-opacity=".12"/>
