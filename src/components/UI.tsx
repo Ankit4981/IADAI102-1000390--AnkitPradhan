@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { getElementViewportRect, subscribeScroll } from '../utils/scrollHelper';
 
 interface CardProps {
   children: React.ReactNode;
@@ -21,42 +22,82 @@ export const Card: React.FC<CardProps> = ({
       return;
     }
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
+    if (!el) {
       setVisible(true);
       return;
     }
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
-      setVisible(true);
-      return;
-    }
+    const checkVisible = (): boolean => {
+      const { top, viewportHeight } = getElementViewportRect(el);
+      if (top < viewportHeight * 0.96) {
+        setVisible(true);
+        return true;
+      }
+      return false;
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
+    if (checkVisible()) return;
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setVisible(true);
+              observer?.disconnect();
+              break;
+            }
           }
-        }
-      },
-      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
-    );
+        },
+        { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+      );
+      observer.observe(el);
+    }
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    const unsubscribe = subscribeScroll(() => {
+      if (checkVisible()) {
+        observer?.disconnect();
+        unsubscribe();
+      }
+    });
+
+    return () => {
+      observer?.disconnect();
+      unsubscribe();
+    };
   }, [revealOnScroll]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+    el.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+  };
 
   return (
     <div
       ref={ref}
       data-visible={visible ? 'true' : 'false'}
-      className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] ${
+      onPointerEnter={(e) => {
+        ref.current?.setAttribute('data-hovered', 'true');
+        handlePointerMove(e);
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => {
+        ref.current?.removeAttribute('data-hovered');
+      }}
+      className={`relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] ${
         revealOnScroll ? 'scroll-reveal-card' : 'transition-colors'
       } ${className}`}
     >
+      {revealOnScroll && (
+        <div
+          aria-hidden="true"
+          className="mirror-card-fx pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+        />
+      )}
       {children}
     </div>
   );

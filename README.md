@@ -9,17 +9,17 @@
   <img src="https://img.shields.io/badge/NumPy-0B1F3A?logo=numpy&logoColor=C6F432" alt="NumPy">
   <img src="https://img.shields.io/badge/React-0B1F3A?logo=react&logoColor=C6F432" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-0B1F3A?logo=typescript&logoColor=C6F432" alt="TypeScript">
-  <img src="https://img.shields.io/badge/status-in%20development-C6F432" alt="Status: in development">
+  <img src="https://img.shields.io/badge/status-live-C6F432" alt="Status: live">
   <img src="https://img.shields.io/badge/SA--1-60%20marks-C6F432" alt="SA-1, 60 marks">
 </p>
 
 **TOUCHLINE** is an interactive dashboard made for **FootLens Analytics**. It studies football player injuries, recovery time, match performance and the effect on clubs. It helps coaches, medical staff and analysts see how player availability is linked to team results.
 
 <p align="center">
-  <img src="docs/stats.svg" alt="656 injury spells, 224 players, 8 clubs, 5 seasons, 46.5 average days out" width="100%">
+  <img src="docs/stats.svg" alt="656 injury spells, 222 players, 8 clubs, 5 seasons, 46.5 average days out" width="100%">
 </p>
 
-**Live app:** `<add your Streamlit link>` · **Repository:** `<add your GitHub link>`
+**Live app:** [touchlinefootlensanalytics.streamlit.app](https://touchlinefootlensanalytics.streamlit.app/) · **Repository:** [github.com/Ankit4981/IADAI102-1000390--AnkitPradhan](https://github.com/Ankit4981/IADAI102-1000390--AnkitPradhan)
 
 ## Contents
 
@@ -62,13 +62,49 @@
 
 ## Dashboard preview
 
-| Overview | Injury Analytics |
-|:---:|:---:|
-| _Screenshot coming soon_ | _Screenshot coming soon_ |
-| **Team Performance** | **Player Performance** |
-| _Screenshot coming soon_ | _Screenshot coming soon_ |
-| **Recovery Analysis** | |
-| _Screenshot coming soon_ | |
+Try the [live app](https://touchlinefootlensanalytics.streamlit.app/) or look at each page below.
+
+### 1. Overview
+
+<p align="center">
+  <img src="docs/screenshots/01-overview.png" alt="TOUCHLINE Overview page" width="100%">
+</p>
+
+### 2. Injury Analysis
+
+<p align="center">
+  <img src="docs/screenshots/02-injury-analysis.png" alt="TOUCHLINE Injury Analysis page" width="100%">
+</p>
+
+### 3. Team Performance
+
+<p align="center">
+  <img src="docs/screenshots/03-team-performance.png" alt="TOUCHLINE Team Performance page" width="100%">
+</p>
+
+### 4. Player Performance
+
+<p align="center">
+  <img src="docs/screenshots/04-player-performance.png" alt="TOUCHLINE Player Performance page" width="100%">
+</p>
+
+### 5. Recovery and Comebacks
+
+<p align="center">
+  <img src="docs/screenshots/05-recovery-comebacks.png" alt="TOUCHLINE Recovery and Comebacks page" width="100%">
+</p>
+
+### 6. Data Explorer
+
+<p align="center">
+  <img src="docs/screenshots/06-data-explorer.png" alt="TOUCHLINE Data Explorer page" width="100%">
+</p>
+
+### 7. Reports and Exports
+
+<p align="center">
+  <img src="docs/screenshots/07-reports-exports.png" alt="TOUCHLINE Reports and Exports page" width="100%">
+</p>
 
 <p align="center"><img src="docs/divider.svg" alt="" width="100%"></p>
 
@@ -79,7 +115,7 @@ File: `public/data/player_injuries_impact.csv`
 | Item | Value |
 |---|---|
 | Injury spells | 656 |
-| Players | 224 |
+| Players | 222 |
 | Clubs | 8 Premier League clubs |
 | Seasons | 2019/20 to 2023/24 |
 | Match samples | Up to 3 each: before injury, during absence, after return |
@@ -199,7 +235,10 @@ Injuries are grouped by type, club, player and month. The results are shown in c
 ├── analysis/
 │   └── eda_pipeline.py          # Cleaning and analysis in Python
 ├── docs/
-│   └── banner.svg               # README banner
+│   ├── banner.svg               # Animated README banner
+│   ├── stats.svg, divider.svg   # README graphics
+│   ├── logos/                   # Club badges
+│   └── screenshots/             # Dashboard screenshots
 ├── public/data/
 │   └── player_injuries_impact.csv
 ├── src/
@@ -276,6 +315,6 @@ The badges in `docs/logos/` are original designs that use each club's colours an
 | **Project** | TOUCHLINE, for FootLens Analytics |
 | **Course** | Mathematics for AI-II (CRS: Artificial Intelligence) |
 | **Assessment** | Summative Assessment 1, Scenario 1 |
-| **Student** | Ankit |
-| **Registration number** | `<add number>` |
+| **Student** | Ankit Pradhan |
+| **Registration number** | 1000390 |
 | **Institution** | Viraj International School |

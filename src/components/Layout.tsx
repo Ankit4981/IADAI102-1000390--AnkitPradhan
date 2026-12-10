@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUp,
   Award,
   BarChart3,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Database,
   FileDown,
   Filter,
@@ -20,6 +22,14 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  getElementViewportRect,
+  getScrollMetrics,
+  smoothScrollToElement,
+  smoothScrollToProgress,
+  smoothScrollToTop,
+  subscribeScroll,
+} from '../utils/scrollHelper';
 import {
   DataQualitySummary,
   GlobalFilters,
@@ -120,24 +130,74 @@ export const Layout: React.FC<LayoutProps> = ({
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [canScroll, setCanScroll] = useState(false);
+  const [isParentHost, setIsParentHost] = useState(false);
+  const [sections, setSections] = useState<Array<{ title: string; el: HTMLElement }>>([]);
+  const [activeSectionIdx, setActiveSectionIdx] = useState(0);
+  const [scrollMenuOpen, setScrollMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
-      setShowBackToTop(scrollTop > 320);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+  const scanSections = useCallback(() => {
+    const container = mainRef.current;
+    if (!container) return;
+    const headings = Array.from(container.querySelectorAll('h3'));
+    const next: Array<{ title: string; el: HTMLElement }> = [];
+    for (const h of headings) {
+      const title = h.textContent?.trim() ?? '';
+      if (!title || h.offsetParent === null) continue;
+      const target = (h.closest('.scroll-reveal-card') as HTMLElement | null) ?? h;
+      if (!next.some((item) => item.el === target)) {
+        next.push({ title, el: target });
+      }
+    }
+    setSections(next);
   }, []);
 
   useEffect(() => {
-    if (window.scrollY > 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const raf = requestAnimationFrame(scanSections);
+    const timer = window.setTimeout(scanSections, 450);
+    const observer =
+      typeof MutationObserver !== 'undefined' && mainRef.current
+        ? new MutationObserver(() => scanSections())
+        : null;
+    if (observer && mainRef.current) {
+      observer.observe(mainRef.current, { childList: true, subtree: true });
     }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [activePage, filteredCount, scanSections]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const metrics = getScrollMetrics();
+      setScrollProgress(metrics.progressPct);
+      setShowBackToTop(metrics.scrollTop > 220);
+      setCanScroll(metrics.maxScroll > 140);
+      setIsParentHost(metrics.isParentHost);
+
+      if (sections.length > 0) {
+        let currentIdx = 0;
+        for (let i = 0; i < sections.length; i += 1) {
+          const { top } = getElementViewportRect(sections[i].el);
+          if (top <= 180) {
+            currentIdx = i;
+          }
+        }
+        setActiveSectionIdx(currentIdx);
+      }
+    };
+    handleScroll();
+    return subscribeScroll(handleScroll);
+  }, [sections]);
+
+  useEffect(() => {
+    smoothScrollToTop();
     setScrollProgress(0);
+    setScrollMenuOpen(false);
+    setActiveSectionIdx(0);
   }, [activePage]);
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activePage) ?? NAV_ITEMS[0];
@@ -578,37 +638,184 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
             )}
           </div>
-          {/* Scroll Progress Bar */}
-          <div className="h-[2px] w-full bg-transparent">
+          {/* Interactive Mirror Scroll Progress Bar */}
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Page scroll progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(scrollProgress)}
+            title="Click anywhere along the bar to jump"
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              if (rect.width > 0) {
+                smoothScrollToProgress((e.clientX - rect.left) / rect.width);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Home') smoothScrollToTop();
+              if (e.key === 'End') smoothScrollToProgress(1);
+            }}
+            className="group relative h-[3px] w-full cursor-pointer bg-[var(--border-subtle)]/40 transition-[height] duration-200 hover:h-[5px]"
+          >
             <div
-              className="h-full bg-[var(--brand-primary)] transition-[width] duration-150 ease-out"
+              className="mirror-progress-fill relative h-full rounded-r-full transition-[width] duration-150 ease-out"
               style={{ width: `${scrollProgress}%` }}
-            />
+            >
+              {scrollProgress > 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-[#C4A46B] opacity-0 shadow-[0_0_8px_#C4A46B] transition-opacity group-hover:opacity-100"
+                />
+              )}
+            </div>
           </div>
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main ref={mainRef} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div key={activePage} className="animate-tab-enter">
             {children}
           </div>
         </main>
       </div>
 
-      {/* Smooth Back-to-Top Floating Button */}
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label="Scroll back to top"
-        title="Back to top"
-        className={`fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--brand-primary)] shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:bg-[var(--bg-elevated)] ${
-          showBackToTop
-            ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-3 opacity-0'
-        }`}
-      >
-        <ArrowUp className="h-4 w-4" />
-      </button>
+      {/* Interactive Mirror-Glass Scroll Dock */}
+      {!isParentHost && canScroll && (
+        <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+          {scrollMenuOpen && sections.length > 1 && (
+            <div
+              role="region"
+              aria-label="Page sections navigator"
+              className="mirror-glass-dock animate-drawer-reveal w-[270px] rounded-2xl border border-[var(--border-subtle)] p-2.5"
+            >
+              <div className="mb-1.5 flex items-center justify-between px-2 py-1">
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                  Jump to Section
+                </span>
+                <span className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--brand-primary)]">
+                  {Math.round(scrollProgress)}%
+                </span>
+              </div>
+              <div className="max-h-[240px] space-y-1 overflow-y-auto pr-0.5">
+                {sections.map((sec, idx) => {
+                  const isCurrent = idx === activeSectionIdx;
+                  return (
+                    <button
+                      key={`${sec.title}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        smoothScrollToElement(sec.el);
+                        setScrollMenuOpen(false);
+                      }}
+                      className={`group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition-all ${
+                        isCurrent
+                          ? 'bg-[var(--bg-elevated)] font-semibold text-[var(--brand-primary)] ring-1 ring-inset ring-[var(--border-subtle)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]/70 hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full transition-transform ${
+                          isCurrent
+                            ? 'scale-110 bg-gradient-to-tr from-[var(--brand-primary)] to-[#C4A46B] shadow-[0_0_6px_rgba(196,164,107,0.65)]'
+                            : 'bg-[var(--border-subtle)] group-hover:bg-[var(--brand-secondary)]'
+                        }`}
+                      />
+                      <span className="truncate">{sec.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="mirror-glass-dock flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] p-1.5">
+            {sections.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setScrollMenuOpen((prev) => !prev)}
+                aria-expanded={scrollMenuOpen}
+                aria-label="Toggle section jump navigator"
+                title="Browse page sections"
+                className={`flex h-9 items-center gap-2 rounded-full px-3 text-[11.5px] font-medium transition-colors ${
+                  scrollMenuOpen
+                    ? 'bg-[var(--bg-elevated)] text-[var(--brand-primary)]'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/80'
+                }`}
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0 text-[#C4A46B]" />
+                <span className="hidden max-w-[140px] truncate sm:inline">
+                  {sections[activeSectionIdx]?.title ?? 'Sections'}
+                </span>
+                <span className="rounded-full bg-[var(--bg-main)]/80 px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--text-secondary)]">
+                  {activeSectionIdx + 1}/{sections.length}
+                </span>
+              </button>
+            )}
+
+            {sections.length > 1 && activeSectionIdx < sections.length - 1 && (
+              <button
+                type="button"
+                onClick={() => smoothScrollToElement(sections[activeSectionIdx + 1].el)}
+                aria-label="Scroll to next section"
+                title={`Next: ${sections[activeSectionIdx + 1].title}`}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--brand-primary)]"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={smoothScrollToTop}
+              aria-label={`Scroll back to top (${Math.round(scrollProgress)}% read)`}
+              title={`Back to top · ${Math.round(scrollProgress)}%`}
+              className="group relative flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+            >
+              <svg
+                viewBox="0 0 36 36"
+                className="absolute inset-0 h-9 w-9 -rotate-90"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="touchlineScrollRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="var(--brand-primary)" />
+                    <stop offset="100%" stopColor="#C4A46B" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="var(--border-subtle)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="url(#touchlineScrollRingGrad)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray="94.25"
+                  strokeDashoffset={94.25 - (94.25 * scrollProgress) / 100}
+                  className="transition-[stroke-dashoffset] duration-150 ease-out"
+                />
+              </svg>
+              {showBackToTop ? (
+                <ArrowUp className="relative h-3.5 w-3.5 text-[var(--brand-primary)] transition-transform group-hover:-translate-y-0.5" />
+              ) : (
+                <span className="relative text-[9.5px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                  {Math.round(scrollProgress)}%
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
