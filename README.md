@@ -19,7 +19,7 @@
   <img src="docs/stats.svg" alt="656 injury spells, 222 players, 8 clubs, 5 seasons, 46.5 average days out" width="100%">
 </p>
 
-**Live app:** [touchlinefootlensanalytics.streamlit.app](https://touchlinefootlensanalytics.streamlit.app/) · **Repository:** [github.com/Ankit4981/IADAI102-1000390--AnkitPradhan](https://github.com/Ankit4981/IADAI102-1000390--AnkitPradhan)
+**Live app:** [touchlinefootlensanalytics.streamlit.app](https://touchlinefootlensanalytics.streamlit.app/) · **Repository:** [github.com/Ankit4981/IADAI202-1000390--AnkitPradhan](https://github.com/Ankit4981/IADAI202-1000390--AnkitPradhan)
 
 ## Contents
 
